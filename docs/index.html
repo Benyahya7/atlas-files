@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Files — the offline Android file manager</title>
+<meta name="description" content="Atlas Files is a free, offline Android file manager: no ads, no account. Cleaner, similar photos, Wi-Fi transfer, document viewers, archives and an app manager — everything stays on your phone.">
+<meta property="og:title" content="Atlas Files — the offline Android file manager">
+<meta property="og:description" content="No ads. No account. Everything stays on your phone. Download the free APK.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#0b1220">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0e1830; --panel:#121f3a; --panel2:#16264a;
+  --ink:#eef3fb; --muted:#9db0cc; --teal:#14b8a6; --teal2:#2dd4bf;
+  --amber:#f59e0b; --amber2:#fbbf24; --line:rgba(157,176,204,.16);
+  --radius:20px; --wrap:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;
+  padding:15px 28px;border-radius:999px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-main{background:linear-gradient(135deg,var(--amber2),var(--amber));
+  color:#231300;box-shadow:0 10px 30px rgba(245,158,11,.35)}
+.btn-main:hover{box-shadow:0 14px 36px rgba(245,158,11,.45)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.03)}
+.eyebrow{color:var(--teal2);font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;font-size:13px;margin-bottom:14px}
+/* zellige star pattern, drawn with gradients */
+.zellige{background-image:
+  radial-gradient(circle at 50% 50%,rgba(20,184,166,.14) 0 2px,transparent 3px),
+  conic-gradient(from 45deg at 50% 50%,transparent 0 12.5%,rgba(20,184,166,.07) 12.5% 25%,transparent 25% 37.5%,rgba(245,158,11,.06) 37.5% 50%,transparent 50% 62.5%,rgba(20,184,166,.07) 62.5% 75%,transparent 75% 87.5%,rgba(245,158,11,.06) 87.5% 100%);
+  background-size:72px 72px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(11,18,32,.82);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:68px}
+nav img{width:40px;height:40px;border-radius:11px}
+nav .brand{font-weight:800;font-size:19px;margin-right:auto}
+nav .links{display:flex;gap:28px;color:var(--muted);font-weight:600;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+nav .btn{padding:10px 20px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}}
+/* hero */
+.hero{position:relative;padding:84px 0 96px;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(20,184,166,.22),transparent 60%),
+  radial-gradient(700px 460px at -10% 30%,rgba(245,158,11,.16),transparent 60%),
+  var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px);font-weight:850}
+.hero h1 .grad{background:linear-gradient(90deg,var(--teal2),var(--amber2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted);font-size:19px;margin:22px 0 32px;max-width:34em}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .fact{margin-top:26px;color:var(--muted);font-size:14.5px}
+.hero .fact b{color:var(--ink)}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+  font-size:13.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.03)}
+.badge b{color:var(--teal2)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hero .copy>*{animation:rise .7s both}
+.hero .copy>*:nth-child(2){animation-delay:.08s}.hero .copy>*:nth-child(3){animation-delay:.16s}
+.hero .copy>*:nth-child(4){animation-delay:.24s}.hero .copy>*:nth-child(5){animation-delay:.32s}
+/* phone mock, live UI */
+.phone{justify-self:center;width:min(330px,86vw);aspect-ratio:9/19.2;
+  background:#0d1526;border:1px solid rgba(157,176,204,.35);border-radius:42px;
+  padding:14px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 8px rgba(255,255,255,.02);
+  animation:rise .8s .15s both}
+.screen{background:linear-gradient(180deg,#101c36,#0b1322);border-radius:32px;
+  height:100%;padding:22px 18px;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.screen .notch{width:96px;height:22px;background:#05090f;border-radius:999px;margin:0 auto}
+.screen h4{font-size:21px;font-weight:800}
+.screen .sub{color:var(--muted);font-size:12.5px;margin-top:-10px}
+.storage{background:linear-gradient(135deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:18px;padding:16px}
+.storage .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.storage .row b{color:var(--ink);font-size:15px}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:68%;border-radius:99px;
+  background:linear-gradient(90deg,var(--teal),var(--amber2))}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:16px;padding:13px}
+.cat .ic{font-size:20px}
+.cat b{display:block;font-size:14px;margin-top:5px}
+.cat span{color:var(--muted);font-size:12px}
+.free{background:linear-gradient(135deg,rgba(20,184,166,.22),rgba(245,158,11,.18));
+  border:1px solid rgba(45,212,191,.35);border-radius:18px;padding:16px}
+.free b{font-size:17px}.free span{display:block;color:var(--muted);font-size:12.5px}
+.free .amt{color:var(--amber2)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:56px}}
+/* sections */
+section{padding:96px 0}
+section.alt{background:var(--bg2)}
+section h2{font-size:clamp(30px,4vw,44px);font-weight:820;max-width:18em}
+section .intro{color:var(--muted);font-size:17.5px;margin:16px 0 48px;max-width:44em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:rgba(45,212,191,.45)}
+.card .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;
+  font-size:25px;background:rgba(20,184,166,.14);margin-bottom:18px}
+.card:nth-child(even) .ic{background:rgba(245,158,11,.14)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15.5px}
+/* split feature */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split ul{list-style:none;margin-top:8px}
+.split li{padding:13px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:16px}
+.split li b{color:var(--ink)}
+.split li::before{content:"◆";color:var(--amber);margin-right:12px;font-size:11px;vertical-align:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px}
+.panel .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;
+  background:#0a1120;border:1px solid var(--line);border-radius:14px;padding:18px;color:#c7d6ee}
+.panel .mono .pin{color:var(--amber2);font-weight:800;font-size:22px;letter-spacing:.3em}
+.panel .mono .ok{color:var(--teal2)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+@media(max-width:760px){.stat-row{grid-template-columns:1fr 1fr}}
+.stat b{font-size:clamp(30px,4vw,44px);font-weight:850;
+  background:linear-gradient(90deg,var(--teal2),var(--amber2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;color:var(--muted);font-size:14.5px;margin-top:4px}
+/* download */
+.download{text-align:center;position:relative}
+.download img{width:118px;height:118px;border-radius:28px;margin-bottom:26px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.download h2{margin:0 auto}
+.download p{color:var(--muted);font-size:17.5px;margin:18px auto 34px;max-width:36em}
+.steps{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.step{border:1px solid var(--line);border-radius:16px;padding:16px 20px;
+  color:var(--muted);font-size:14.5px;background:rgba(255,255,255,.03);max-width:300px;text-align:left}
+.step b{color:var(--amber2);display:block;margin-bottom:4px}
+footer{border-top:1px solid var(--line);padding:44px 0;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+footer img{width:30px;height:30px;border-radius:8px}
+footer .sp{margin-right:auto}
+footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <img src="icon.png" alt="Atlas Files logo">
+  <span class="brand">Atlas Files</span>
+  <span class="links">
+    <a href="#features">Features</a><a href="#cleaner">Cleaner</a>
+    <a href="#wifi">Wi-Fi transfer</a><a href="#privacy">Privacy</a>
+  </span>
+  <a class="btn btn-main" href="https://github.com/Benyahya7/atlas-files/releases/download/v2.1.3/AtlasFiles-2.1.3.apk">Download free</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="copy">
+    <p class="eyebrow">Free Android file manager</p>
+    <h1>Your files, your phone. <span class="grad">Nothing leaves it.</span></h1>
+    <p class="lead">Atlas Files manages everything on your Android — browse, clean,
+    view documents, transfer over Wi-Fi — with no ads, no account and no cloud.
+    It works fully offline, because your files are nobody else's business.</p>
+    <div class="cta">
+      <a class="btn btn-main" href="https://github.com/Benyahya7/atlas-files/releases/download/v2.1.3/AtlasFiles-2.1.3.apk">⬇ Download the APK</a>
+      <a class="btn btn-ghost" href="https://github.com/Benyahya7/atlas-files">View source on GitHub</a>
+    </div>
+    <p class="fact"><b>Version 2.1.3</b> · 20 MB · Android arm64 · free forever</p>
+    <div class="badges">
+      <span class="badge"><b>0</b> ads</span>
+      <span class="badge"><b>0</b> accounts</span>
+      <span class="badge"><b>0</b> trackers</span>
+      <span class="badge"><b>100%</b> offline</span>
+    </div>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="screen">
+    <div class="notch"></div>
+    <h4>Atlas Files</h4>
+    <p class="sub">Internal storage</p>
+    <div class="storage">
+      <div class="row"><span>Used</span><b>87.4 GB of 128 GB</b></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="cats">
+      <div class="cat"><span class="ic">🖼️</span><b>Images</b><span>4,218 · 9.6 GB</span></div>
+      <div class="cat"><span class="ic">🎬</span><b>Videos</b><span>312 · 21.3 GB</span></div>
+      <div class="cat"><span class="ic">📄</span><b>Documents</b><span>486 · 640 MB</span></div>
+      <div class="cat"><span class="ic">📦</span><b>Archives</b><span>57 · 1.2 GB</span></div>
+    </div>
+    <div class="free"><b>You can free <span class="amt">6.8 GB</span></b>
+      <span>Duplicates, similar photos and safe junk — reviewed by you first.</span></div>
+  </div></div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <p class="eyebrow">Everything in one app</p>
+  <h2>A complete file manager, not a viewer with ads</h2>
+  <p class="intro">Most file managers show you folders and sell you the rest.
+  Atlas Files ships the whole toolbox, free, in a 20 MB download.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🗂️</div><h3>Browse &amp; organize</h3>
+      <p>Breadcrumbs, list or grid, sorting, hidden files, multi-select,
+      copy/cut/paste, batch rename, favorites and recent folders.</p></div>
+    <div class="card"><div class="ic">🔎</div><h3>Instant search</h3>
+      <p>An on-device index finds any file by name in milliseconds,
+      ranked by relevance — no waiting for a storage scan.</p></div>
+    <div class="card"><div class="ic">🗑️</div><h3>Trash, not regret</h3>
+      <p>Deletes go to Trash first, with Undo and restore.
+      Permanent removal happens automatically after 30 days.</p></div>
+    <div class="card"><div class="ic">📄</div><h3>Documents built in</h3>
+      <p>Word, Excel, PowerPoint, OpenDocument, EPUB, CSV and PDF open
+      inside the app — no extra office suite needed.</p></div>
+    <div class="card"><div class="ic">🎬</div><h3>Media that plays</h3>
+      <p>Fullscreen video with speed control and seek, swipeable photos,
+      zoomable PDF pages, thumbnails with duration badges.</p></div>
+    <div class="card"><div class="ic">📦</div><h3>Archives &amp; passwords</h3>
+      <p>Create ZIP files with optional AES-256 password protection.
+      Extract ZIP, TAR, GZ, BZ2 and XZ in the app.</p></div>
+    <div class="card"><div class="ic">📱</div><h3>App manager</h3>
+      <p>Every installed app sorted by true size, with APK backup,
+      uninstall and a jump to system settings.</p></div>
+    <div class="card"><div class="ic">🪟</div><h3>Dual pane</h3>
+      <p>Two folders side by side on a tablet, stacked on a phone.
+      Copy across panes without losing your place.</p></div>
+    <div class="card"><div class="ic">🔋</div><h3>Battery guard</h3>
+      <p>Scans pause when the app goes to the background, and Wi-Fi
+      transfer stops itself after 10 idle minutes.</p></div>
+  </div>
+</div></section>
+
+<section id="cleaner" class="alt zellige"><div class="wrap">
+  <div class="split">
+    <div>
+      <p class="eyebrow">The cleaner</p>
+      <h2>Free real space, safely</h2>
+      <p class="intro" style="margin-bottom:10px">The cleaner tells you exactly
+      what can go and why — then waits for your tap. Nothing is deleted
+      behind your back, and everything passes through Trash first.</p>
+      <ul>
+        <li><b>Duplicates, byte-verified</b> — and it refuses to delete every copy</li>
+        <li><b>Similar photos</b> — burst shots grouped, best copy kept, results stream in live</li>
+        <li><b>Safe to clear</b> — caches and leftovers, each with a plain-English reason</li>
+        <li><b>Biggest folders &amp; files</b> — see where the gigabytes actually live</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="free" style="margin-bottom:16px"><b>You can free <span class="amt">6.8 GB</span></b>
+        <span>Duplicates 2.9 GB · Similar photos 1.7 GB · Safe to clear 2.2 GB</span></div>
+      <div class="mono">IMG_2041.jpg&nbsp;&nbsp;<span class="ok">KEEP — best copy</span><br>
+      IMG_2042.jpg&nbsp;&nbsp;similar · 98%<br>
+      IMG_2043.jpg&nbsp;&nbsp;similar · 97%<br>
+      IMG_2044.jpg&nbsp;&nbsp;similar · 96%</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="wifi"><div class="wrap">
+  <div class="split">
+    <div class="panel">
+      <div class="mono">On your laptop, open:<br><br>
+        <span class="ok">http://192.168.1.42:8765</span><br><br>
+        Enter PIN&nbsp;&nbsp;<span class="pin">4821</span><br><br>
+        ✓ Browsing DCIM/Camera<br>
+        ✓ 3 photos downloaded<br>
+        ✓ report.pdf uploaded</div>
+    </div>
+    <div>
+      <p class="eyebrow">Wi-Fi transfer</p>
+      <h2>Phone to laptop, no cable, no cloud</h2>
+      <p class="intro" style="margin-bottom:10px">Start transfer on the phone,
+      type the address and PIN into any laptop browser, and your files are
+      there — over your own Wi-Fi, never through a server.</p>
+      <ul>
+        <li><b>See your photos</b> — thumbnails, grid view and a full preview</li>
+        <li><b>Search everything</b> — find a file across the whole phone</li>
+        <li><b>Drag &amp; drop upload</b> — with progress, straight into a folder</li>
+        <li><b>PIN-protected</b> — a fresh code every session</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="privacy" class="alt"><div class="wrap">
+  <p class="eyebrow">Privacy by design</p>
+  <h2>Built to need nothing from you</h2>
+  <p class="intro">No sign-up wall, no analytics SDK, no "free with ads".
+  Atlas Files is open source, so you don't have to take that on faith.</p>
+  <div class="stat-row">
+    <div class="stat"><b>0</b><span>ads, ever</span></div>
+    <div class="stat"><b>0</b><span>accounts or sign-ins</span></div>
+    <div class="stat"><b>0</b><span>trackers or analytics</span></div>
+    <div class="stat"><b>100%</b><span>offline &amp; open source</span></div>
+  </div>
+</div></section>
+
+<section class="download zellige"><div class="wrap">
+  <img src="icon.png" alt="Atlas Files logo — stacked folders with zellige peaks">
+  <h2>Get Atlas Files</h2>
+  <p>Free download, straight from GitHub. One APK, no store account,
+  no ads waiting inside.</p>
+  <a class="btn btn-main" href="https://github.com/Benyahya7/atlas-files/releases/download/v2.1.3/AtlasFiles-2.1.3.apk">⬇ Download Atlas Files 2.1.3</a>
+  <div class="steps">
+    <div class="step"><b>1 · Download</b>Tap the button — the APK is about 20 MB.</div>
+    <div class="step"><b>2 · Install</b>Allow installs from your browser if Android asks.</div>
+    <div class="step"><b>3 · Grant access</b>Allow "All files access" so Atlas can manage your storage.</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <img src="icon.png" alt="">
+  <span class="sp"><b style="color:var(--ink)">Atlas Files</b> — made by Soufiane Ait benyahya</span>
+  <a href="https://github.com/Benyahya7/atlas-files">GitHub</a>
+  <a href="https://github.com/Benyahya7/atlas-files/releases">Releases</a>
+  <a href="#features">Features</a>
+</div></footer>
+</body>
+</html>

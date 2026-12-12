@@ -283,3 +283,12 @@ search, rich preview, view toggle, breadcrumbs/sidebar navigation.
   1080x1920, icon-512.
 - His steps remain: $25 Play Console account + ID verification,
   12 testers x 14 days closed test, paste forms from STORE_LISTING.md.
+- Play Console 2026-12-12: app created under Zeraphonic Labs (personal,
+  raiss95@gmail.com), App ID 4975802529128914896. All declarations done
+  (privacy, ads no, rating Everyone, 18+, data safety none, Tools).
+  Listing saved with graphics. AAB 20 (2.2.0) on Closed testing Alpha,
+  178 countries, draft — NOT sent for review. Sensitive-permission
+  forms (all-files, query-packages, install) saved with demo video
+  benyahya7.github.io/atlas-files/demo.mp4 (30s screenshot slideshow).
+  Remaining: 12 tester emails -> opt-in 14 days -> send for review ->
+  rollout; trader-status declaration due Feb 2027.

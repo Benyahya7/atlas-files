@@ -51,3 +51,7 @@ app.*.map.json
 build-*.log
 *.keystore
 key.properties
+android/key.properties
+android/*.keystore
+android/key.properties
+android/*.keystore

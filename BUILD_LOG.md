@@ -268,3 +268,18 @@ search, rich preview, view toggle, breadcrumbs/sidebar navigation.
 - Cleaner shows a visible "paused to save battery" note in its summary.
 - Website + GitHub release updated to 2.2.0.
 - Version 2.2.0+20.
+
+## 2026-12-12 — Play Store pack prepared (his order)
+- Release keystore android/atlas-release.keystore (alias atlas, CN=
+  Soufiane Ait benyahya, SHA256 2E:1F:E0:81:...:F5:53), passwords ONLY in
+  android/key.properties (gitignored, never commit keystore/properties).
+  Backup zip given to him — losing it = no Play updates ever.
+- Signing wired in build.gradle.kts (release if key.properties exists).
+- Signed AAB built: your_files/AtlasFiles-2.2.0.aab (55 MB, all ABIs).
+  NOTE: Play-signed builds differ from debug-signed GitHub APKs; users
+  switching sources must uninstall/reinstall once.
+- docs/privacy.html, docs/STORE_LISTING.md (listing + declaration
+  answers), docs/play/ feature graphic 1024x500, 5 screenshots
+  1080x1920, icon-512.
+- His steps remain: $25 Play Console account + ID verification,
+  12 testers x 14 days closed test, paste forms from STORE_LISTING.md.

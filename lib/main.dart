@@ -2684,6 +2684,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
         }
       }
     });
+    SearchIndex.markDirty();
     if (!mounted) return;
     if (cut && errors.isEmpty) clipboard.clear();
     setState(() {});
@@ -3304,6 +3305,34 @@ class _SearchScreenState extends State<SearchScreen> {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TextEditorScreen(path: e.path),
       ));
+    } else if (extractableExts.contains(extOf(e.path))) {
+      _extractFromSearch(e);
+    } else if (unsupportedArchiveExts.contains(extOf(e.path))) {
+      showDialog<void>(
+        context: context,
+        builder: (dCtx) => AlertDialog(
+          backgroundColor: kSurface,
+          title: const Text('Cannot open this archive yet'),
+          content: const Text(
+            'RAR and 7z need a native engine Atlas Files does not '
+            'include yet. ZIP, TAR, GZ, BZ2 and XZ extract in the app.',
+            style: TextStyle(color: kMuted, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dCtx).pop(),
+              child: const Text('Close'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dCtx).pop();
+                Native.openFile(e.path);
+              },
+              child: const Text('Open with another app'),
+            ),
+          ],
+        ),
+      );
     } else {
       Native.openFile(e.path).then((ok) {
         if (!ok && mounted) {
@@ -3311,6 +3340,60 @@ class _SearchScreenState extends State<SearchScreen> {
         }
       });
     }
+  }
+
+  Future<void> _extractFromSearch(Entry e) async {
+    final destDir = '${parentPath(e.path)}/${stripExt(e.name)}';
+    String? password;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      final r = await compute(extractArchiveIsolate, {
+        'path': e.path,
+        'destDir': destDir,
+        'password': password,
+      });
+      if (!mounted) return;
+      if (r['ok'] == true) {
+        SearchIndex.markDirty();
+        snack(context,
+            'Extracted ${r['count']} files to "${stripExt(e.name)}".');
+        return;
+      }
+      if (r['passwordNeeded'] == true) {
+        final controller = TextEditingController();
+        final entered = await showDialog<String>(
+          context: context,
+          builder: (dCtx) => AlertDialog(
+            backgroundColor: kSurface,
+            title: const Text('Password needed'),
+            content: TextField(
+              controller: controller,
+              obscureText: true,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'Archive password',
+                errorText: attempt > 0 ? 'Wrong password — try again' : null,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dCtx).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dCtx).pop(controller.text),
+                child: const Text('Extract'),
+              ),
+            ],
+          ),
+        );
+        if (entered == null || entered.isEmpty) return;
+        password = entered;
+        continue;
+      }
+      snack(context, 'Could not extract: ${r['error']}');
+      return;
+    }
+    if (mounted) snack(context, 'Wrong password.');
   }
 
   @override
@@ -3662,6 +3745,7 @@ class TrashRecord {
 }
 
 Future<TrashRecord> moveToTrash(Entry e) async {
+  SearchIndex.markDirty();
   await Directory(kTrashDir).create(recursive: true);
   var size = e.size;
   if (e.isDir) {
@@ -4181,6 +4265,7 @@ class _CleanerScreenState extends State<CleanerScreen>
   String _progressText = 'Scanning your storage…';
   double? _progressValue;
   bool _partial = false;
+  bool _pausedByBattery = false;
   int? _cachedAt;
   Isolate? _scanIsolate;
   ReceivePort? _scanPort;
@@ -4211,6 +4296,7 @@ class _CleanerScreenState extends State<CleanerScreen>
       if (mounted) {
         setState(() {
           _scanning = false;
+          _pausedByBattery = true;
           _progressText = 'Scan paused to save battery — tap refresh.';
         });
       }
@@ -4272,6 +4358,7 @@ class _CleanerScreenState extends State<CleanerScreen>
     _scanPort?.close();
     setState(() {
       _scanning = true;
+      _pausedByBattery = false;
       _cachedAt = null;
       _progressText = 'Scanning your storage…';
       _progressValue = null;
@@ -4651,6 +4738,7 @@ class _CleanerScreenState extends State<CleanerScreen>
                   '${_dupGroups.length} duplicate groups · '
                   '${fmtSize(_junkSize)} safe to clear · '
                   '${_emptyFolders.length} empty folders'
+                  '${_pausedByBattery ? '\nScan paused to save battery — tap refresh to resume' : ''}'
                   '${_partial ? ' · partial scan (time limit)' : ''}'
                   '${_cachedAt != null ? '\nLast scan ${fmtDate(_cachedAt!)} — tap refresh to rescan' : ''}',
                   style: const TextStyle(color: kMuted),

@@ -249,3 +249,22 @@ search, rich preview, view toggle, breadcrumbs/sidebar navigation.
 - Logo 6 variant A (stacked folders, zellige peaks) as launcher icon,
   all densities; adaptive icon removed so it shows full-size.
 - Version 2.1.3+19.
+
+## 2026-12-12 — GitHub + website
+- Public repo https://github.com/Benyahya7/atlas-files (source, README,
+  release v2.1.3 with APK). Committed gradle files cleaned of VM proxy/
+  local dist paths; local copies restored after (working tree dirty by
+  design — do not commit those two files as-is).
+- Website in docs/, GitHub Pages live:
+  https://benyahya7.github.io/atlas-files/ — hero with live phone UI,
+  features, cleaner, Wi-Fi, privacy, download buttons to release APK.
+  Repo homepage set to the site.
+
+## 2026-12-12 — v2.2.0 final
+- Search index invalidated on delete (moveToTrash) and paste, so results
+  no longer go stale after file operations.
+- Search results: archives now extract in-app (password prompt included);
+  RAR/7z get the honest dialog instead of a dead end.
+- Cleaner shows a visible "paused to save battery" note in its summary.
+- Website + GitHub release updated to 2.2.0.
+- Version 2.2.0+20.
